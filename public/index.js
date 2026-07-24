@@ -72,6 +72,16 @@ const iconDictionary = {
 	'99': '⛈️❄️'
 };
 
+// Reference arrays for element ids
+const DAYS_OF_WEEK = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const DAY_OF_WEEK_TIMESTAMP_IDS = ['current-day', 'tomorrow','third-day', 'fourth-day', 'fifth-day', 'sixth-day', 'seventh-day'];
+const DAY_OF_WEEK_TEMPERATURE_IDS = ['current-temperature'];
+const DAY_OF_WEEK_PRECIPITATION_ID = ['current-precipitation','daily-precipitation', 'third-precipitation-chance', 'fourth-precipitation-chance', 'fifth-precipitation-chance', 'sixth-precipitation-chance', 'seventh-precipitation-chance'];
+const DAY_OF_WEEK_ICON_IDS = ['current-icon', 'tomorrow-icon', 'third-icon', 'fourth-icon', 'fifth-icon', 'sixth-icon', 'seventh-icon'];
+const DAY_OF_WEEK_HIGH_IDS = ['current-high', 'tomorrow-high', 'third-high', 'fourth-high', 'fifth-high', 'sixth-high', 'seventh-high' ];
+const DAY_OF_WEEK_LOW_IDS = ['current-low', 'tomorrow-low', 'third-low', 'fourth-low', 'fifth-low', 'sixth-low', 'seventh-low' ];
+const DAY_OF_WEEK_GUST_IDS = ['current-gusts'];
+
 function splitInput(string) {
 	return string.split(/[ ,]+/).map(function(item) {
 		return item.trim();
@@ -202,6 +212,7 @@ function updatePrecipitation(){
 			return response.json();
 		})
 		.then(data => {
+			loadCurrentPrecipitation(data);
 			loadWeeklyPrecipitation(data);
 			console.log(data);
 		})
@@ -219,6 +230,7 @@ function updateWeather(){
 			return response.json();
 		})
 		.then(data => {
+			loadCurrentWeather(data);
 			loadWeeklyWeather(data);
 			console.log(data);
 		})
@@ -228,17 +240,6 @@ function updateWeather(){
 }
 
 function loadWeeklyWeather(data) {
-	//load the data for this moment
-	document.getElementById("current-temperature").innerText = data.current.temperature_2m + ' C';
-	document.getElementById("current-weather").innerText = parseWeatherCode(data.current.weather_code);
-	
-	//add the physical time later
-	document.getElementById("current-day").innerText = timestampToDay(data.daily.time[0]);
-	document.getElementById("current-apparent").innerText = 'Feels like: ' + data.current.apparent_temperature;
-	document.getElementById("current-high").innerText = "High: " + data.daily.temperature_2m_max[0];
-	document.getElementById("current-low").innerText = "Low: " + data.daily.temperature_2m_min[0];
-	document.getElementById('current-icon').innerText = changeWeatherIcon(data.current.weather_code);
-
 	//load the data for tomorrow
 	document.getElementById('tomorrow').innerText = timestampToDay(data.daily.time[1]);
 	document.getElementById('tomorrow-high').innerText = data.daily.temperature_2m_max[1];
@@ -278,16 +279,6 @@ function loadWeeklyWeather(data) {
 }
 
 function loadWeeklyPrecipitation(data){
-	//load the data for this moment
-	document.getElementById("current-precipitation").innerText = (data.current.precipitation * 100) + '%';
-	document.getElementById("current-weather").innerText = parseWeatherCode(data.current.weather_code);
-			
-	//add the physical time later
-	document.getElementById("current-day").innerText = timestampToDay(data.daily.time[0]);
-	document.getElementById("current-gusts").innerText = "Wind Gusts: " + data.current.wind_gusts_10m;
-	document.getElementById("current-humidity").innerText = "Humidity: " + data.current.relative_humidity_2m;
-	document.getElementById('current-icon').innerText = changeWeatherIcon(data.current.weather_code);
-
 	//load the data for tomorrow
 	document.getElementById('tomorrow').innerText = timestampToDay(data.daily.time[1]);
 	document.querySelector('.daily-precipitation').innerText = data.daily.precipitation_probability_max[1] + '%';
@@ -318,6 +309,34 @@ function loadWeeklyPrecipitation(data){
 	document.getElementById('seventh-icon').innerText = changeWeatherIcon(data.daily.weather_code[6]);
 }
 
+function loadCurrentPrecipitation(data) {
+	//load the data for this moment
+	document.getElementById("current-precipitation").innerText = (data.current.precipitation * 100) + '%';
+	document.getElementById("current-weather").innerText = parseWeatherCode(data.current.weather_code);
+			
+	//add the physical time later
+	document.getElementById("current-day").innerText = timestampToDay(data.daily.time[0]);
+	document.getElementById("current-gusts").innerText = "Wind Gusts: " + data.current.wind_gusts_10m;
+	document.getElementById("current-humidity").innerText = "Humidity: " + data.current.relative_humidity_2m;
+	document.getElementById('current-icon').innerText = changeWeatherIcon(data.current.weather_code);
+
+}
+
+function loadCurrentWeather(data){
+	//load the data for this moment
+	document.getElementById("current-temperature").innerText = data.current.temperature_2m + ' C';
+	document.getElementById("current-weather").innerText = parseWeatherCode(data.current.weather_code);
+	
+	//add the physical time later
+	document.getElementById("current-day").innerText = timestampToDay(data.daily.time[0]);
+	document.getElementById("current-apparent").innerText = 'Feels like: ' + data.current.apparent_temperature;
+	document.getElementById("current-high").innerText = "High: " + data.daily.temperature_2m_max[0];
+	document.getElementById("current-low").innerText = "Low: " + data.daily.temperature_2m_min[0];
+	document.getElementById('current-icon').innerText = changeWeatherIcon(data.current.weather_code);
+
+}
+function loadTomorrowWeather(data){}
+
 function parseWeatherCode(weatherCode){
 	if(weatherCodeDict[weatherCode] != null){
 		return weatherCodeDict[weatherCode];
@@ -345,9 +364,8 @@ function timestampToDay(isoTimestamp){
 	// Get the day of the week (0 = Sunday, 1 = Monday, etc.)
 	const dayIndex = date.getUTCDay();
 
-		// Get the name of the day
-	const daysOfWeek = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-	const dayName = daysOfWeek[dayIndex];
+	// Get the name of the day
+	const dayName = DAYS_OF_WEEK[dayIndex];
 
 	//return the day
 	return dayName;
